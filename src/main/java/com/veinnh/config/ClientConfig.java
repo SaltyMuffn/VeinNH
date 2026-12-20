@@ -7,6 +7,7 @@ import net.minecraftforge.common.config.Property;
 
 import com.veinnh.core.ActivationMode;
 import com.veinnh.core.EnumUtil;
+import com.veinnh.core.HudAnchor;
 import com.veinnh.core.MatchMode;
 import com.veinnh.core.ShapeMode;
 
@@ -24,6 +25,9 @@ public final class ClientConfig {
     public static String outlineColorHex = "FFFFFF";
     public static double outlineAlpha = 0.8D;
     public static boolean showHud = true;
+    public static HudAnchor hudAnchor = HudAnchor.CROSSHAIR;
+    public static int hudOffsetX = 0, hudOffsetY = 0;
+    public static double hudScale = 1.0D;
 
     private ClientConfig() {}
 
@@ -86,6 +90,19 @@ public final class ClientConfig {
         outlineAlpha = Math
             .max(0.05D, Math.min(1.0D, d("outlineAlpha", outlineAlpha, w, "Outline opacity (0.05-1.0).")));
         showHud = b("showHud", showHud, w, "Show the VeinNH status HUD while active.");
+        hudAnchor = EnumUtil.parse(
+            HudAnchor.values(),
+            s(
+                "hudAnchor",
+                hudAnchor.name(),
+                w,
+                "HUD position: CROSSHAIR, TOP_LEFT, TOP_CENTER, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT"),
+            HudAnchor.CROSSHAIR);
+        hudOffsetX = EnumUtil
+            .clamp(i("hudOffsetX", hudOffsetX, w, "HUD horizontal offset in pixels from the anchor."), -2000, 2000);
+        hudOffsetY = EnumUtil
+            .clamp(i("hudOffsetY", hudOffsetY, w, "HUD vertical offset in pixels from the anchor."), -2000, 2000);
+        hudScale = Math.max(0.5D, Math.min(3.0D, d("hudScale", hudScale, w, "HUD size multiplier (0.5-3.0).")));
     }
 
     private static boolean b(String n, boolean cur, boolean w, String c) {

@@ -110,7 +110,6 @@ public class ClientRenderHandler {
         int selected = ClientState.preview.size();
         FontRenderer fr = mc.fontRenderer;
         ScaledResolution res = e.resolution;
-        int x = res.getScaledWidth() / 2 + 12, y = res.getScaledHeight() / 2 - 14;
 
         String l1 = "\u00a7bVeinNH \u00a7a[ON]\u00a7r  " + p.shape.display + " | " + p.match.display;
         String l2 = "Selected: " + selected
@@ -125,9 +124,56 @@ public class ClientRenderHandler {
             : !s.enabled ? "\u00a7cDisabled by server"
                 : s.consumeHunger ? "\u00a76Hunger: " + s.exhaustionPerBlock + "/block" : "\u00a7aNo Hunger";
 
-        fr.drawStringWithShadow(l1, x, y, 0xFFFFFF);
-        fr.drawStringWithShadow(l2, x, y + 10, 0xDDDDDD);
-        fr.drawStringWithShadow(l3, x, y + 20, 0xFFFFFF);
+        float scale = (float) ClientConfig.hudScale;
+        int textW = Math.max(fr.getStringWidth(l1), Math.max(fr.getStringWidth(l2), fr.getStringWidth(l3)));
+        int boxW = Math.round(textW * scale), boxH = Math.round(30 * scale);
+        int sw = res.getScaledWidth(), sh = res.getScaledHeight();
+        int margin = 4, bottomMargin = 42; // keep clear of hotbar / status bars
+        int x, y;
+        switch (ClientConfig.hudAnchor) {
+            case TOP_LEFT:
+                x = margin;
+                y = margin;
+                break;
+            case TOP_CENTER:
+                x = (sw - boxW) / 2;
+                y = margin;
+                break;
+            case TOP_RIGHT:
+                x = sw - boxW - margin;
+                y = margin;
+                break;
+            case BOTTOM_LEFT:
+                x = margin;
+                y = sh - boxH - bottomMargin;
+                break;
+            case BOTTOM_CENTER:
+                x = (sw - boxW) / 2;
+                y = sh - boxH - bottomMargin;
+                break;
+            case BOTTOM_RIGHT:
+                x = sw - boxW - margin;
+                y = sh - boxH - bottomMargin;
+                break;
+            case CROSSHAIR:
+            default:
+                x = sw / 2 + 12;
+                y = sh / 2 - Math.round(14 * scale);
+                break;
+        }
+        x += ClientConfig.hudOffsetX;
+        y += ClientConfig.hudOffsetY;
+
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslatef(x, y, 0.0F);
+            GL11.glScalef(scale, scale, 1.0F);
+            fr.drawStringWithShadow(l1, 0, 0, 0xFFFFFF);
+            fr.drawStringWithShadow(l2, 0, 10, 0xDDDDDD);
+            fr.drawStringWithShadow(l3, 0, 20, 0xFFFFFF);
+        } finally {
+            GL11.glPopMatrix();
+        }
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }

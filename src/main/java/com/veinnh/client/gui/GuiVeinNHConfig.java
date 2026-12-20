@@ -16,6 +16,7 @@ import com.veinnh.config.ClientPolicy;
 import com.veinnh.config.ServerSettings;
 import com.veinnh.core.ActivationMode;
 import com.veinnh.core.EnumUtil;
+import com.veinnh.core.HudAnchor;
 import com.veinnh.core.MatchMode;
 import com.veinnh.core.ShapeMode;
 import com.veinnh.network.NetworkHandler;
@@ -30,7 +31,8 @@ public class GuiVeinNHConfig extends GuiScreen {
 
     private static final String[] COLORS = { "FFFFFF", "FFAA00", "55FF55", "55FFFF", "FF5555", "FF55FF", "5555FF",
         "FFFF55" };
-    private static final int ID_TAB_PLAYER = 900, ID_TAB_ADMIN = 901, ID_APPLY = 800, ID_DONE = 801;
+    private static final int ID_TAB_PLAYER = 900, ID_TAB_ADMIN = 901, ID_TAB_VISUAL = 902, ID_APPLY = 800,
+        ID_DONE = 801;
 
     private final GuiScreen parent;
     private int tab;
@@ -261,7 +263,8 @@ public class GuiVeinNHConfig extends GuiScreen {
         fields.clear();
         if (tab == 1 && !isOp()) tab = 0;
         if (tab == 0) buildPlayerRows();
-        else buildAdminRows();
+        else if (tab == 1) buildAdminRows();
+        else buildVisualRows();
 
         colW = Math.max(120, Math.min(200, (width - 30) / 2));
         int perCol = (rows.size() + 1) / 2;
@@ -286,18 +289,22 @@ public class GuiVeinNHConfig extends GuiScreen {
             }
         }
 
-        int half = Math.min(150, (width - 20) / 2);
-        GuiButton tPlayer = new GuiButton(ID_TAB_PLAYER, width / 2 - half - 2, 22, half, 20, "Player Settings");
+        int tw = Math.min(110, (width - 20) / 3);
+        int tx = width / 2 - (tw * 3 + 8) / 2;
+        GuiButton tPlayer = new GuiButton(ID_TAB_PLAYER, tx, 22, tw, 20, "Player");
         tPlayer.enabled = tab != 0;
+        GuiButton tVisual = new GuiButton(ID_TAB_VISUAL, tx + tw + 4, 22, tw, 20, "Visual");
+        tVisual.enabled = tab != 2;
         GuiButton tAdmin = new GuiButton(
             ID_TAB_ADMIN,
-            width / 2 + 2,
+            tx + 2 * (tw + 4),
             22,
-            half,
+            tw,
             20,
-            isOp() ? "Server Admin" : "Server Admin (OP Required)");
+            isOp() ? "Server Admin" : "Admin (OP Required)");
         tAdmin.enabled = isOp() && tab != 1;
         buttonList.add(tPlayer);
+        buttonList.add(tVisual);
         buttonList.add(tAdmin);
 
         int by = height - 28;
@@ -387,6 +394,53 @@ public class GuiVeinNHConfig extends GuiScreen {
             public void next() {
                 ClientConfig.activationMode = EnumUtil.cycle(ActivationMode.values(), ClientConfig.activationMode, 1);
                 changed();
+            }
+        }));
+    }
+
+    private void buildVisualRows() {
+        rows.add(enumRow("HUD Position", new ObjGet() {
+
+            public String get() {
+                return ClientConfig.hudAnchor.display;
+            }
+        }, new ObjSet() {
+
+            public void next() {
+                ClientConfig.hudAnchor = EnumUtil.cycle(HudAnchor.values(), ClientConfig.hudAnchor, 1);
+            }
+        }));
+        rows.add(intRow("HUD Offset X", -2000, 2000, 1, 10, new IntGet() {
+
+            public int get() {
+                return ClientConfig.hudOffsetX;
+            }
+        }, new IntSet() {
+
+            public void set(int v) {
+                ClientConfig.hudOffsetX = v;
+            }
+        }, null));
+        rows.add(intRow("HUD Offset Y", -2000, 2000, 1, 10, new IntGet() {
+
+            public int get() {
+                return ClientConfig.hudOffsetY;
+            }
+        }, new IntSet() {
+
+            public void set(int v) {
+                ClientConfig.hudOffsetY = v;
+            }
+        }, null));
+        rows.add(doubleRow("HUD Size", 0.5D, 3.0D, 0.1D, new DblGet() {
+
+            public double get() {
+                return ClientConfig.hudScale;
+            }
+        }, new DblSet() {
+
+            public void set(double v) {
+                ClientConfig.hudScale = v;
             }
         }));
         rows.add(boolRow("Preview Outline", new BoolGet() {
@@ -649,6 +703,10 @@ public class GuiVeinNHConfig extends GuiScreen {
                 tab = 0;
                 rebuild();
                 return;
+            case ID_TAB_VISUAL:
+                tab = 2;
+                rebuild();
+                return;
             case ID_TAB_ADMIN:
                 if (isOp()) {
                     tab = 1;
@@ -677,7 +735,7 @@ public class GuiVeinNHConfig extends GuiScreen {
         boolean big = isShiftKeyDown();
         if (r.stepper()) r.step(b.id % 2 == 0 ? -1 : 1, big);
         else r.click();
-        if (tab == 0) ClientConfig.save();
+        if (tab != 1) ClientConfig.save();
         refreshButtonText();
     }
 
@@ -706,13 +764,13 @@ public class GuiVeinNHConfig extends GuiScreen {
                     .setFocused(false);
                 return;
             }
-            boolean ok = (c >= '0' && c <= '9') || c == '.' || c < 32 || c == 127;
+            boolean ok = (c >= '0' && c <= '9') || c == '.' || c == '-' || c < 32 || c == 127;
             if (ok) {
                 GuiTextField tf = fields.get(f);
                 tf.textboxKeyTyped(c, key);
                 rows.get(f)
                     .entered(tf.getText()); // live apply; text is normalised on commit
-                if (tab == 0) ClientState.settingsChanged();
+                if (tab != 1) ClientState.settingsChanged();
             }
             return;
         }
@@ -749,7 +807,7 @@ public class GuiVeinNHConfig extends GuiScreen {
             .setText(
                 rows.get(i)
                     .num());
-        if (tab == 0) {
+        if (tab != 1) {
             ClientConfig.save();
             ClientState.settingsChanged();
         }
@@ -806,10 +864,11 @@ public class GuiVeinNHConfig extends GuiScreen {
             if (tf != null) tf.drawTextBox();
         }
         ServerSettings s = ClientPolicy.settings();
-        String foot = tab == 0
-            ? "Click a number to type it (Enter to confirm). Server caps apply. Hunger: "
-                + (s.consumeHunger ? "Consuming" : "No Hunger")
-            : (dirty ? "Unsaved changes - press Apply" : status);
+        String foot = tab == 2 ? "Position is relative to the chosen anchor. Click a number to type it."
+            : tab == 0
+                ? "Click a number to type it (Enter to confirm). Server caps apply. Hunger: "
+                    + (s.consumeHunger ? "Consuming" : "No Hunger")
+                : (dirty ? "Unsaved changes - press Apply" : status);
         drawCenteredString(fontRendererObj, foot, width / 2, height - 42, 0xAAAAAA);
         if (!ClientPolicy.received()) {
             drawCenteredString(
