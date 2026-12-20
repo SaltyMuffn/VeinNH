@@ -37,8 +37,7 @@ public class CommandVeinNH extends CommandBase {
 
     private static final String[] SET_KEYS = { "blockLimit", "jumpLimit", "searchRadius" };
     private static final String[] BOOL_KEYS = { "enabled", "consumeHunger", "allowOreFamilyMode", "allowShapeModes",
-        "allowBareHand", "consolidateDrops", "autoPickupDrops", "preserveToolDurability", "opBypassLimits",
-        "separateSmallOres" };
+        "consolidateDrops", "autoPickupDrops", "preserveToolDurability", "opBypassLimits", "separateSmallOres" };
 
     @Override
     public String getCommandName() {
@@ -234,11 +233,18 @@ public class CommandVeinNH extends CommandBase {
                 + (base.blacklist != null && base.blacklist.contains(b, meta))
                 + " forgeHarvest="
                 + ForgeHooks.canHarvestBlock(b, p, meta)
-                + " canMine="
-                + BreakRules.canMine(w, p, x, y, z, base));
+                + " canMine(selection)="
+                + BreakRules.canMine(w, p, x, y, z, base)
+                + " canHarvest(tool)="
+                + ToolSafety.canHarvest(p, b, meta));
         msg(
             sender,
             "Tool OK: " + ToolSafety.canContinue(p, s, p.capabilities.isCreativeMode)
+                + " (durabilityLeft="
+                + (p.getHeldItem() == null ? "hand" : String.valueOf(ToolSafety.remainingDurability(p.getHeldItem())))
+                + ", tinkerLevel="
+                + (p.getHeldItem() == null ? -1 : ToolSafety.tinkerLevel(p.getHeldItem()))
+                + ")"
                 + " | enabled="
                 + s.enabled
                 + " | your state active="

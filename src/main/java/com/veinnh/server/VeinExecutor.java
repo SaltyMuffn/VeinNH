@@ -129,6 +129,10 @@ public final class VeinExecutor {
                 }
                 BlockCoord c = t.blocks.get(t.idx++);
                 if (!BreakRules.canMine(t.world, pl, c.x, c.y, c.z, t.params)) continue;
+                // The tool decides here (not during selection): skip blocks it cannot harvest instead of destroying
+                // them.
+                if (!ToolSafety
+                    .canHarvest(pl, t.world.getBlock(c.x, c.y, c.z), t.world.getBlockMetadata(c.x, c.y, c.z))) continue;
                 attempts++;
                 boolean broke = pl.theItemInWorldManager.tryHarvestBlock(c.x, c.y, c.z);
                 if (broke && hunger && s.exhaustionPerBlock > 0.0D) {

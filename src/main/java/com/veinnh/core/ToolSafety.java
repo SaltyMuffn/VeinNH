@@ -4,9 +4,12 @@ import java.lang.reflect.Method;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraftforge.common.ForgeHooks;
 
 import com.veinnh.config.ServerSettings;
 
@@ -21,7 +24,7 @@ public final class ToolSafety {
     public static boolean canContinue(EntityPlayer p, ServerSettings s, boolean creative) {
         ItemStack st = p.getHeldItem();
         if (creative) return true;
-        if (st == null) return s.allowBareHand;
+        if (st == null) return true; // bare hands are always allowed
         if (isTConBroken(st)) return false;
         long reserve = s.preserveToolDurability ? s.durabilityReserve : 0;
         long remaining = remainingDurability(st);
@@ -30,6 +33,55 @@ public final class ToolSafety {
             if (s.preserveToolDurability || remaining == 0) return false;
         }
         return !isEnergyDepleted(st, reserve);
+    }
+
+    /**
+     * Can the player's current tool (or bare hand) harvest this block? Combines every check the game and mods
+     * expose so Tinkers' Construct and other modded tools are recognised, not just vanilla-style tools.
+     */
+    public static boolean canHarvest(EntityPlayer p, Block b, int meta) {
+        if (p.capabilities.isCreativeMode) return true;
+        try {
+            if (b.getMaterial()
+                .isToolNotRequired()) return true;
+            if (ForgeHooks.canHarvestBlock(b, p, meta)) return true;
+            ItemStack st = p.getHeldItem();
+            if (st == null) return false;
+            Item it = st.getItem();
+            if (it.canHarvestBlock(b, st)) return true;
+            String tool = b.getHarvestTool(meta);
+            if (tool == null) return false;
+            int need = b.getHarvestLevel(meta);
+            if (ForgeHooks.isToolEffective(st, b, meta) && it.getHarvestLevel(st, tool) >= need) return true;
+            return tinkerHarvests(st, tool) && tinkerLevel(st) >= need;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Tinkers' tools expose their harvest tier via NBT ("InfiTool"); -1 if not a Tinkers' tool. */
+    public static int tinkerLevel(ItemStack st) {
+        NBTTagCompound tag = st.getTagCompound();
+        if (tag == null || !tag.hasKey("InfiTool", 10)) return -1;
+        NBTTagCompound t = tag.getCompoundTag("InfiTool");
+        int best = -1;
+        for (String k : new String[] { "HarvestLevel", "HarvestLevelTwo", "HarvestLevelThree", "HarvestLevelFour" }) {
+            if (t.hasKey(k)) best = Math.max(best, t.getInteger(k));
+        }
+        return best;
+    }
+
+    /** Heuristic by tool class name for Tinkers' tools whose tool classes are not registered with Forge. */
+    private static boolean tinkerHarvests(ItemStack st, String tool) {
+        if (tinkerLevel(st) < 0) return false;
+        String n = st.getItem()
+            .getClass()
+            .getSimpleName()
+            .toLowerCase();
+        if ("pickaxe".equals(tool)) return n.contains("pick") || n.contains("hammer");
+        if ("shovel".equals(tool)) return n.contains("shovel") || n.contains("excavator") || n.contains("mattock");
+        if ("axe".equals(tool)) return n.contains("axe") || n.contains("hatchet") || n.contains("mattock");
+        return false;
     }
 
     public static boolean isTConBroken(ItemStack st) {

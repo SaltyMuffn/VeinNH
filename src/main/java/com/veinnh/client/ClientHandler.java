@@ -16,7 +16,6 @@ import com.veinnh.core.BlockCoord;
 import com.veinnh.core.EnumUtil;
 import com.veinnh.core.ShapeMode;
 import com.veinnh.core.ShapeProvider;
-import com.veinnh.core.ToolSafety;
 import com.veinnh.core.VeinFinder;
 import com.veinnh.core.VeinParams;
 
@@ -96,12 +95,10 @@ public class ClientHandler {
 
     private void updatePreview(Minecraft mc) {
         ServerSettings s = ClientPolicy.settings();
-        boolean wanted = ClientState.active && ClientPolicy.received()
-            && s.enabled
-            && (mc.thePlayer.capabilities.isCreativeMode || mc.thePlayer.getHeldItem() != null || s.allowBareHand);
+        boolean wanted = ClientState.active && ClientPolicy.received() && s.enabled;
         MovingObjectPosition mop = mc.objectMouseOver;
         boolean hasTarget = wanted && mop != null && mop.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK;
-        if (!hasTarget || !ToolSafety.canContinue(mc.thePlayer, s, mc.thePlayer.capabilities.isCreativeMode)) {
+        if (!hasTarget) {
             if (!ClientState.preview.isEmpty()) ClientState.preview = Collections.emptyList();
             lastTargetValid = false;
             return;

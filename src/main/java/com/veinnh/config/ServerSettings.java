@@ -18,7 +18,7 @@ public class ServerSettings {
     public double exhaustionPerBlock = 0.025D;
     public int minHungerLevel = 4;
     public boolean opBypassLimits = false;
-    public boolean allowOreFamilyMode = true, allowShapeModes = true, allowBareHand = false;
+    public boolean allowOreFamilyMode = true, allowShapeModes = true;
     public boolean consolidateDrops = true, autoPickupDrops = false;
     public boolean preserveToolDurability = true;
     public int durabilityReserve = 2;
@@ -63,7 +63,6 @@ public class ServerSettings {
         opBypassLimits = o.opBypassLimits;
         allowOreFamilyMode = o.allowOreFamilyMode;
         allowShapeModes = o.allowShapeModes;
-        allowBareHand = o.allowBareHand;
         consolidateDrops = o.consolidateDrops;
         autoPickupDrops = o.autoPickupDrops;
         preserveToolDurability = o.preserveToolDurability;
@@ -105,7 +104,6 @@ public class ServerSettings {
         b.writeBoolean(opBypassLimits);
         b.writeBoolean(allowOreFamilyMode);
         b.writeBoolean(allowShapeModes);
-        b.writeBoolean(allowBareHand);
         b.writeBoolean(consolidateDrops);
         b.writeBoolean(autoPickupDrops);
         b.writeBoolean(preserveToolDurability);
@@ -133,7 +131,6 @@ public class ServerSettings {
         s.opBypassLimits = b.readBoolean();
         s.allowOreFamilyMode = b.readBoolean();
         s.allowShapeModes = b.readBoolean();
-        s.allowBareHand = b.readBoolean();
         s.consolidateDrops = b.readBoolean();
         s.autoPickupDrops = b.readBoolean();
         s.preserveToolDurability = b.readBoolean();

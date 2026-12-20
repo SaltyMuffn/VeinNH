@@ -550,18 +550,6 @@ public class GuiVeinNHConfig extends GuiScreen {
                 dirty = true;
             }
         }));
-        rows.add(boolRow("Allow Bare Hand", new BoolGet() {
-
-            public boolean get() {
-                return e.allowBareHand;
-            }
-        }, new BoolSet() {
-
-            public void set(boolean v) {
-                e.allowBareHand = v;
-                dirty = true;
-            }
-        }));
         rows.add(boolRow("Separate Small Ores", new BoolGet() {
 
             public boolean get() {

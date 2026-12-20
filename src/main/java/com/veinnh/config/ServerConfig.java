@@ -16,8 +16,8 @@ public final class ServerConfig {
 
     public static final String[] KEYS = { "enabled", "maxBlockLimit", "maxJumpLimit", "maxSearchRadius",
         "consumeHunger", "exhaustionPerBlock", "minHungerLevel", "allowOreFamilyMode", "allowShapeModes",
-        "allowBareHand", "consolidateDrops", "autoPickupDrops", "preserveToolDurability", "durabilityReserve",
-        "separateSmallOres", "maxScannedNodes", "blocksPerTick", "opBypassLimits" };
+        "consolidateDrops", "autoPickupDrops", "preserveToolDurability", "durabilityReserve", "separateSmallOres",
+        "maxScannedNodes", "blocksPerTick", "opBypassLimits" };
 
     private ServerConfig() {}
 
@@ -85,9 +85,6 @@ public final class ServerConfig {
                     break;
                 case "allowshapemodes":
                     c.allowShapeModes = bool(value);
-                    break;
-                case "allowbarehand":
-                    c.allowBareHand = bool(value);
                     break;
                 case "consolidatedrops":
                     c.consolidateDrops = bool(value);
@@ -176,7 +173,6 @@ public final class ServerConfig {
             "Server admins are not clamped by the hard caps and skip hunger cost.");
         S.allowOreFamilyMode = b("allowOreFamilyMode", S.allowOreFamilyMode, w, "Allow ORE_FAMILY match mode.");
         S.allowShapeModes = b("allowShapeModes", S.allowShapeModes, w, "Allow tunnel/staircase/column shapes.");
-        S.allowBareHand = b("allowBareHand", S.allowBareHand, w, "Allow veinmining with an empty hand.");
         S.consolidateDrops = b(
             "consolidateDrops",
             S.consolidateDrops,
