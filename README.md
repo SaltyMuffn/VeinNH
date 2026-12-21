@@ -95,3 +95,7 @@ MIT, see [LICENSE](LICENSE).
 Requires JDK 25 to run Gradle (the mod source itself is Java 8 compatible).
 `./gradlew build` produces `build/libs/veinnh-<version>.jar`; the version comes from the latest git tag.
 Use `./gradlew runClient` / `runServer` to test.
+
+## Note from the Human
+
+Hey yall, yup this isnt claude this is the human talking, yes this mod is pretty much all claude code, but i did direct an do the research for most of it, i 100% understand anyone who doesnt support this mod cause of it, im also an avid anti-ai person when it comes to art (been doing digital 3d art for like 7 years now haha, work on game assets n such), but i made this for me and my buddy for GTNH and i thought it was pretty darn neat, so id thought id share it.
