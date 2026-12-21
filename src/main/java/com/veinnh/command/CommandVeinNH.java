@@ -204,6 +204,17 @@ public class CommandVeinNH extends CommandBase {
             "Tile: " + (te == null ? "none"
                 : te.getClass()
                     .getName()));
+        msg(
+            sender,
+            "Tree block (shapes skip it): " + com.veinnh.core.TreeBlocks.isTree(w, x, y, z)
+                + " | material="
+                + b.getMaterial()
+                    .getClass()
+                    .getSimpleName()
+                + " isWood="
+                + b.isWood(w, x, y, z)
+                + " isLeaves="
+                + b.isLeaves(w, x, y, z));
         OreMatcher.OreKey k = OreMatcher.keyAt(w, x, y, z);
         if (k != null) {
             msg(

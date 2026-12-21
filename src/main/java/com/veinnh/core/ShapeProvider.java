@@ -27,32 +27,35 @@ public final class ShapeProvider {
     public static List<BlockCoord> find(World w, EntityPlayer pl, int ox, int oy, int oz, int side, int facing,
         VeinParams p) {
         List<BlockCoord> out = new ArrayList<BlockCoord>();
+        // Shapes cut straight lines through the terrain, so they leave trees (logs, leaves, saplings, also modded
+        // ones) standing, unless the targeted block itself is part of a tree.
+        boolean skipTrees = !TreeBlocks.isTree(w, ox, oy, oz);
         int hx = HX[facing & 3], hz = HZ[facing & 3];
         int steps = p.searchRadius;
         switch (p.shape) {
             case SMALL_TUNNEL:
                 for (int i = 0; i <= steps; i++) {
                     for (int dy = 0; dy <= 1; dy++) {
-                        if (!add(w, pl, p, out, ox + hx * i, oy + dy, oz + hz * i)) return out;
+                        if (!add(w, pl, p, skipTrees, out, ox + hx * i, oy + dy, oz + hz * i)) return out;
                     }
                 }
                 break;
             case STAIRCASE_DOWN:
                 for (int i = 0; i <= steps; i++) {
-                    if (!add(w, pl, p, out, ox + hx * i, oy - i, oz + hz * i)) return out;
-                    if (!add(w, pl, p, out, ox + hx * i, oy - i + 1, oz + hz * i)) return out;
+                    if (!add(w, pl, p, skipTrees, out, ox + hx * i, oy - i, oz + hz * i)) return out;
+                    if (!add(w, pl, p, skipTrees, out, ox + hx * i, oy - i + 1, oz + hz * i)) return out;
                 }
                 break;
             case STAIRCASE_UP:
                 for (int i = 0; i <= steps; i++) {
-                    if (!add(w, pl, p, out, ox + hx * i, oy + i, oz + hz * i)) return out;
-                    if (!add(w, pl, p, out, ox + hx * i, oy + i + 1, oz + hz * i)) return out;
+                    if (!add(w, pl, p, skipTrees, out, ox + hx * i, oy + i, oz + hz * i)) return out;
+                    if (!add(w, pl, p, skipTrees, out, ox + hx * i, oy + i + 1, oz + hz * i)) return out;
                 }
                 break;
             case MINING_COLUMN: {
                 int dir = side == 0 ? 1 : -1; // looking at the underside digs upward, otherwise down
                 for (int i = 0; i <= steps; i++) {
-                    if (!add(w, pl, p, out, ox, oy + dir * i, oz)) return out;
+                    if (!add(w, pl, p, skipTrees, out, ox, oy + dir * i, oz)) return out;
                 }
                 break;
             }
@@ -76,7 +79,7 @@ public final class ShapeProvider {
                             x += a;
                             y += b;
                         }
-                        if (!add(w, pl, p, out, x, y, z)) return out;
+                        if (!add(w, pl, p, skipTrees, out, x, y, z)) return out;
                     }
                 }
                 break;
@@ -88,8 +91,10 @@ public final class ShapeProvider {
     }
 
     /** @return false when the block limit has been reached (stop). */
-    private static boolean add(World w, EntityPlayer pl, VeinParams p, List<BlockCoord> out, int x, int y, int z) {
+    private static boolean add(World w, EntityPlayer pl, VeinParams p, boolean skipTrees, List<BlockCoord> out, int x,
+        int y, int z) {
         if (y < 0 || y > 255 || !w.blockExists(x, y, z)) return true;
+        if (skipTrees && TreeBlocks.isTree(w, x, y, z)) return true;
         if (BreakRules.canMine(w, pl, x, y, z, p)) {
             out.add(new BlockCoord(x, y, z));
             if (out.size() >= p.blockLimit) return false;
